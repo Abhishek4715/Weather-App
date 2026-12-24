@@ -1,5 +1,7 @@
 # Weather App
 
+**[Open the live app](https://weather-app-omega-gray-27.vercel.app/)**
+
 A weather app built with React, TypeScript, and Tailwind CSS. Search any city, use your current location, view a 5-day forecast, and keep track of recently searched or pinned cities — all persisted locally so it remembers where you left off. An AI assistant answers weather questions and compares cities, and the layout works on phones as well as desktops.
 
 | Weather | History | AI assistant |
@@ -163,4 +165,4 @@ OpenWeatherMap's free tier limits: 60 calls/minute, 1,000,000 calls/month — mo
 
 ## License
 
-MIT
+[MIT](LICENSE)
