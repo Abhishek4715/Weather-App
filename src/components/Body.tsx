@@ -16,7 +16,9 @@ import { MyLocation } from "./MyLocation";
 
 export function Body() {
     const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
-    const [unit, setUnit] = useState<"metric" | "imperial">("metric");
+    const [unit, setUnit] = useState<"metric" | "imperial">(() =>
+        localStorage.getItem("unit") === "imperial" ? "imperial" : "metric"
+    );
     const [showPanel, setShowPanel] = useState<boolean>(false);
     const { coords, getLocation, setCoords, geoError } = useGeoLocation();
     // The text in the search box; weather only changes when a place is picked
@@ -59,6 +61,10 @@ export function Body() {
     useEffect(() => {
         localStorage.setItem("pined", JSON.stringify(pined));
     }, [pined]);
+
+    useEffect(() => {
+        localStorage.setItem("unit", unit);
+    }, [unit]);
 
     useEffect(() => {
         if (coords) localStorage.setItem("lastPlace", JSON.stringify(coords));
@@ -134,7 +140,7 @@ export function Body() {
                 <WeatherCard data={data} loading={loading} error={error} unit={unit} />
 
                 {/* Forecast */}
-                {forecast && <ForecastChart list={forecast.list} />}
+                {forecast && <ForecastChart list={forecast.list} timezone={forecast.city.timezone} />}
             </div>
 
         </div>

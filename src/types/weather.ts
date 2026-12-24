@@ -56,6 +56,7 @@ export interface ForecastData {
     city: {
         name: string;
         country: string;
+        timezone: number; // seconds from UTC
         sunrise: number;
         sunset: number;
     };

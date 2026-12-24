@@ -14,11 +14,13 @@ interface ForecastEntry {
 
 interface ForecastChartProps {
   list: ForecastEntry[];
+  timezone: number; // the city's offset from UTC, in seconds
 }
 
-export function ForecastChart({ list }: ForecastChartProps) {
+export function ForecastChart({ list, timezone }: ForecastChartProps) {
   const chartData = list.map((entry) => ({
-    time: new Date(entry.dt * 1000).toLocaleTimeString([], { hour: "numeric" }),
+    // Shift by the city's offset and format as UTC to get the city's local time
+    time: new Date((entry.dt + timezone) * 1000).toLocaleTimeString([], { hour: "numeric", timeZone: "UTC" }),
     temp: Math.round(entry.main.temp),
   }))
 
