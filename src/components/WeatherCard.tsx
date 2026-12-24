@@ -6,7 +6,7 @@ export function WeatherCard({ data, loading, error, unit }: WeatherCardProps) {
         <>
             {!loading && !error && (
                 <>
-                    <h2 className="text-3xl font-semibold tracking-wide mb-1 text-center">
+                    <h2 className="text-2xl sm:text-3xl font-semibold tracking-wide mb-1 text-center wrap-anywhere">
                         {data.name || "Loading..."}
                     </h2>
 
@@ -31,12 +31,12 @@ export function WeatherCard({ data, loading, error, unit }: WeatherCardProps) {
                     </h2>
 
                     {/* Massive Temperature */}
-                    <h1 className="text-8xl font-light drop-shadow-lg mb-10 ml-4">
+                    <h1 className="text-7xl sm:text-8xl font-light drop-shadow-lg mb-4 sm:mb-10 ml-4">
                         {data.main?.temp !== undefined ? Math.round(data.main.temp) : "--"}{unit === "metric" ? "°" : "°F"}
                     </h1>
 
                     {/* Bottom Details Grid */}
-                    <div className="w-full grid grid-cols-4 gap-4 px-6 py-4 bg-slate-900/30 rounded-2xl border border-slate-600/30 shadow-sm">
+                    <div className="w-full grid grid-cols-2 gap-4 px-4 py-4 bg-slate-900/30 rounded-2xl border border-slate-600/30 shadow-sm">
                         <div className="flex flex-col items-center">
                             <span className="text-slate-200 text-sm font-medium mb-1 uppercase tracking-wider">Feels Like</span>
                             <span className="text-xl font-semibold">

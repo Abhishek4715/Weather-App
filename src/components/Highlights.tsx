@@ -30,12 +30,12 @@ export function Highlights({ rainChance, sunrise, sunset, timezone, air }: Highl
     ];
 
     return (
-        <div className="w-full mt-4 flex flex-col gap-3 px-4 py-4 bg-slate-900/30 rounded-2xl border border-slate-600/30 shadow-sm">
+        <div className="w-full mt-4 flex flex-col gap-3 px-2 sm:px-4 py-4 bg-slate-900/30 rounded-2xl border border-slate-600/30 shadow-sm">
             <div className="grid grid-cols-3 gap-2 text-center">
                 {items.map(({ label, value }) => (
                     <div key={label} className="flex flex-col">
-                        <span className="text-slate-200 text-sm font-medium uppercase tracking-wider">{label}</span>
-                        <span className="text-lg font-semibold">{value}</span>
+                        <span className="text-slate-200 text-xs sm:text-sm font-medium uppercase tracking-wide sm:tracking-wider">{label}</span>
+                        <span className="text-base sm:text-lg font-semibold">{value}</span>
                     </div>
                 ))}
             </div>

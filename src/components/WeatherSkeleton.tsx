@@ -16,10 +16,10 @@ export function WeatherSkeleton() {
       <Skeleton className="h-4 w-32 mb-1" />
 
       {/* Massive temp */}
-      <Skeleton className="h-24 w-32 mb-10" />
+      <Skeleton className="h-18 sm:h-24 w-32 mb-4 sm:mb-10" />
 
       {/* Bottom grid */}
-      <div className="w-full grid grid-cols-4 gap-4 px-6 py-4 bg-slate-900/30 rounded-2xl border border-slate-600/30">
+      <div className="w-full grid grid-cols-2 gap-4 px-4 py-4 bg-slate-900/30 rounded-2xl border border-slate-600/30">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="flex flex-col items-center gap-2">
             <Skeleton className="h-3 w-16" />

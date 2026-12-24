@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CitySuggestion, SearchBarProps } from "@/types/weather";
 import { useCitySearch } from "@/hooks/useCitySearch";
+import { isTouchScreen } from "@/utils/device";
 
 export function SearchBar({ city, setCity, onSelect }: SearchBarProps) {
+    const inputRef = useRef<HTMLInputElement>(null);
     const [open, setOpen] = useState(false);
     // Holding the item, not its index, clears the highlight when a new list arrives
     const [highlighted, setHighlighted] = useState<CitySuggestion | null>(null);
@@ -18,6 +20,7 @@ export function SearchBar({ city, setCity, onSelect }: SearchBarProps) {
         reset();
         close();
         onSelect(place);
+        if (isTouchScreen()) inputRef.current?.blur(); // hide the keyboard to show the weather
     }
 
     const activeIndex = highlighted ? places.indexOf(highlighted) : -1;
@@ -36,9 +39,12 @@ export function SearchBar({ city, setCity, onSelect }: SearchBarProps) {
     };
 
     return (
-        <div className="w-full mb-8 relative">
+        <div className="w-full mb-4 sm:mb-8 relative">
             <input
+                ref={inputRef}
                 type="search"
+                enterKeyHint="search"
+                spellCheck={false}
                 role="combobox"
                 aria-label="Search Places"
                 aria-autocomplete="list"

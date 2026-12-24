@@ -80,10 +80,10 @@ export function Body() {
     const retry = () => setCoords((current) => current && { ...current });
 
     return (
-        <div className={`min-h-screen bg-linear-to-b ${getBackgroundGradient(data.weather?.[0]?.main)} flex justify-center items-center p-4 font-sans text-white transition-all duration-700`}>
+        <div className={`min-h-dvh bg-linear-to-b ${getBackgroundGradient(data.weather?.[0]?.main)} flex justify-center items-center p-2 pb-20 sm:p-4 font-sans text-white transition-all duration-700`}>
 
             {/* Main Weather Card */}
-            <div className="relative overflow-hidden w-full max-w-md bg-slate-800/40 backdrop-blur-xl border border-slate-600/50 p-8 rounded-3xl shadow-2xl flex flex-col items-center gap-2">
+            <div className="relative overflow-hidden w-full max-w-md bg-slate-800/40 backdrop-blur-xl border border-slate-600/50 p-4 sm:p-8 rounded-3xl shadow-2xl flex flex-col items-center gap-2">
 
                 {/* Side Panel */}
                 <SidePanel showPanel={showPanel} setShowPanel={setShowPanel} history={history} setHistory={setHistory} pined={pined} setPined={setPined} onSelect={selectPlace} />
@@ -108,7 +108,7 @@ export function Body() {
                         <CloudOff size={48} className="text-slate-300" />
                         <p className="text-lg font-medium">{error}</p>
                         <p className="text-slate-200 text-sm">Check your connection and try again.</p>
-                        <button onClick={retry} className="mt-2 px-5 py-2 rounded-full bg-blue-700 hover:bg-blue-600 cursor-pointer transition-colors">
+                        <button onClick={retry} className="mt-2 px-6 py-3 rounded-full bg-blue-700 hover:bg-blue-600 cursor-pointer transition-colors">
                             Retry
                         </button>
                     </div>
@@ -123,7 +123,7 @@ export function Body() {
                 )}
 
                 {/* Forecast */}
-                {!loading && forecast && <DailyForecast list={forecast.list} timezone={forecast.city.timezone} unit={unit} now={data.dt !== undefined && data.main ? { dt: data.dt, temp: data.main.temp } : undefined} />}
+                {!loading && forecast && <DailyForecast list={forecast.list} timezone={forecast.city.timezone} now={data.dt !== undefined && data.main ? { dt: data.dt, temp: data.main.temp } : undefined} />}
                 {!loading && forecast && <ForecastChart list={forecast.list} timezone={forecast.city.timezone} unit={unit} />}
             </div>
 

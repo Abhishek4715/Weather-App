@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, SubmitEvent } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
 import { Unit } from "../types/weather";
+import { isTouchScreen } from "../utils/device";
 
 interface ChatMessage {
     role: "user" | "assistant";
@@ -32,7 +33,8 @@ export function ChatBot({ unit, place }: ChatBotProps) {
     }, [messages, waiting, error, open]);
 
     useEffect(() => {
-        if (open && !waiting) inputRef.current?.focus();
+        // On a phone the keyboard would hide the examples and the answers
+        if (open && !waiting && !isTouchScreen()) inputRef.current?.focus();
     }, [open, waiting]);
 
     const send = async (question: string) => {
@@ -75,16 +77,22 @@ export function ChatBot({ unit, place }: ChatBotProps) {
                     onKeyDown={(event) => {
                         if (event.key === "Escape") setOpen(false);
                     }}
-                    className="fixed bottom-24 inset-x-4 sm:left-auto sm:w-96 h-[28rem] max-h-[calc(100dvh-8rem)] z-40 flex flex-col bg-slate-800 text-white border border-slate-600 rounded-3xl shadow-2xl overflow-hidden"
+                    className="fixed bottom-24 right-4 w-96 h-[28rem] max-h-[calc(100dvh-8rem)] phone:inset-0 phone:w-full phone:h-dvh phone:max-h-none phone:rounded-none phone:border-0 z-40 flex flex-col bg-slate-800 text-white border border-slate-600 rounded-3xl shadow-2xl overflow-hidden"
                 >
-                    <h2 className="px-5 py-4 font-semibold border-b border-slate-600/50">Weather assistant</h2>
+                    <div className="flex items-center justify-between min-h-14 pl-5 pr-2 border-b border-slate-600/50">
+                        <h2 className="font-semibold">Weather assistant</h2>
+                        {/* On a phone the chat fills the screen, so it needs its own close button */}
+                        <button onClick={() => setOpen(false)} aria-label="Close chat" className="hidden phone:block p-3 cursor-pointer">
+                            <X size={20} />
+                        </button>
+                    </div>
 
-                    <div role="log" aria-live="polite" className="flex-1 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 text-sm">
+                    <div role="log" aria-live="polite" className="flex-1 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3 text-sm phone:text-base">
                         {messages.length === 0 && !waiting && (
                             <>
                                 <p className="text-slate-300">Ask about the weather, or compare cities for a trip.</p>
                                 {EXAMPLES.map((example) => (
-                                    <button key={example} onClick={() => send(example)} className="text-left px-4 py-2 rounded-2xl border border-slate-600 hover:bg-slate-700 cursor-pointer transition-colors">
+                                    <button key={example} onClick={() => send(example)} className="text-left min-h-11 px-4 py-2 rounded-2xl border border-slate-600 hover:bg-slate-700 cursor-pointer transition-colors">
                                         {example}
                                     </button>
                                 ))}
@@ -110,9 +118,10 @@ export function ChatBot({ unit, place }: ChatBotProps) {
                             placeholder="Ask about the weather"
                             aria-label="Your question"
                             autoComplete="off"
-                            className="flex-1 min-w-0 px-4 py-2 bg-slate-900/60 border border-slate-600 rounded-full outline-none focus:ring-2 focus:ring-blue-400 placeholder-slate-400"
+                            enterKeyHint="send"
+                            className="flex-1 min-w-0 min-h-11 px-4 py-2 bg-slate-900/60 border border-slate-600 rounded-full outline-none focus:ring-2 focus:ring-blue-400 placeholder-slate-400"
                         />
-                        <button type="submit" disabled={waiting || !text.trim()} aria-label="Send" className="p-3 rounded-full bg-blue-700 hover:bg-blue-600 disabled:opacity-50 cursor-pointer disabled:cursor-default transition-colors">
+                        <button type="submit" disabled={waiting || !text.trim()} aria-label="Send" className="size-11 shrink-0 flex justify-center items-center rounded-full bg-blue-700 hover:bg-blue-600 disabled:opacity-50 cursor-pointer disabled:cursor-default transition-colors">
                             <Send size={18} />
                         </button>
                     </form>
@@ -123,7 +132,7 @@ export function ChatBot({ unit, place }: ChatBotProps) {
                 onClick={() => setOpen(!open)}
                 aria-expanded={open}
                 aria-label={open ? "Close weather assistant" : "Open weather assistant"}
-                className="fixed bottom-5 right-5 z-40 p-4 rounded-full bg-blue-700 hover:bg-blue-600 text-white shadow-2xl cursor-pointer transition-colors"
+                className={`fixed bottom-5 right-5 phone:bottom-3 phone:right-3 z-40 p-4 phone:p-3 rounded-full bg-blue-700 hover:bg-blue-600 text-white shadow-2xl cursor-pointer transition-colors ${open ? "phone:hidden" : ""}`}
             >
                 {open ? <X size={24} /> : <MessageCircle size={24} />}
             </button>
