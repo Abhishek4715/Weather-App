@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { WeatherData, ForecastData, CitySuggestion, Coords, Unit } from "../types/weather";
 
-export function useWeatherData(weatherSearchCity: string, coords: Coords | null, unit: Unit, API_KEY: string, addToHistory: (item: CitySuggestion) => void) {
+export function useWeatherData(coords: Coords | null, unit: Unit, API_KEY: string, addToHistory: (item: CitySuggestion) => void) {
     const [data, setData] = useState<WeatherData>({});
     const [forecast, setForecast] = useState<ForecastData | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
@@ -10,16 +10,14 @@ export function useWeatherData(weatherSearchCity: string, coords: Coords | null,
 
 
     useEffect(() => {
-        const fetchDataFun = async () => {
+        const fetchDataFun = async (coords: Coords) => {
             setLoading(true);
             setError(null);
 
             try {
-                const weatherUrl = coords ? `https://api.openweathermap.org/data/2.5/weather?lat=${coords.lat}&lon=${coords.lon}&appid=${API_KEY}&units=${unit}`
-                    : `https://api.openweathermap.org/data/2.5/weather?q=${weatherSearchCity}&appid=${API_KEY}&units=${unit}`;
-                const forecastUrl = coords
-                    ? `https://api.openweathermap.org/data/2.5/forecast?lat=${coords.lat}&lon=${coords.lon}&appid=${API_KEY}&units=${unit}`
-                    : `https://api.openweathermap.org/data/2.5/forecast?q=${weatherSearchCity}&appid=${API_KEY}&units=${unit}`
+                const query = `lat=${coords.lat}&lon=${coords.lon}&appid=${API_KEY}&units=${unit}`;
+                const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?${query}`;
+                const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?${query}`;
                 const [weatherRes, forecastRes] = await Promise.all([
                     fetch(weatherUrl, { cache: "no-store" }),
                     fetch(forecastUrl, { cache: "no-store" })
@@ -31,19 +29,24 @@ export function useWeatherData(weatherSearchCity: string, coords: Coords | null,
 
                 const weatherJson = await weatherRes.json();
                 const forecastJson = await forecastRes.json();
-                setData(weatherJson);
+                // OpenWeather names the nearest station, so prefer the picked name
+                const name: string = coords.name ?? weatherJson.name;
+                const country: string = coords.country ?? weatherJson.sys?.country ?? "";
+                setData({ ...weatherJson, name });
                 setForecast(forecastJson);
 
                 const newHistoryItem: CitySuggestion = {
-                    name: weatherJson.name ?? weatherSearchCity,
-                    country: weatherJson.sys?.country ?? "",
-                    state: "",
-                    lat: weatherJson.coord?.lat ?? 0,
-                    lon: weatherJson.coord?.lon ?? 0,
+                    name,
+                    country,
+                    state: coords.state ?? "",
+                    lat: coords.lat,
+                    lon: coords.lon,
                 };
 
                 addToHistory(newHistoryItem);
             } catch (error) {
+                setData({});
+                setForecast(null);
                 setError(error instanceof Error ? error.message : "City not found");
             }
             finally {
@@ -51,7 +54,7 @@ export function useWeatherData(weatherSearchCity: string, coords: Coords | null,
             }
         }
 
-        if (weatherSearchCity || coords) fetchDataFun()
-    }, [weatherSearchCity, coords, unit, API_KEY, addToHistory]);
+        if (coords) fetchDataFun(coords)
+    }, [coords, unit, API_KEY, addToHistory]);
     return { data, forecast, loading, error };
 }

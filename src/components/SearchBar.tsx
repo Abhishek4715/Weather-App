@@ -13,12 +13,16 @@ export function SearchBar( {city, setCity, suggestion, showSuggestion, setShowSu
                     onChange={
                         (event) => {
                             setCity(event.target.value);
-                            setCoords(null);
                             setShowSuggestion(true);
                         }
                     }
                     onKeyDown={(event) => {
                         if (event.key === "Enter") {
+                            const best = suggestion[0];
+                            if (best) {
+                                setCoords(best);
+                                setCity(best.name);
+                            }
                             setShowSuggestion(false)
                         }
                     }}
@@ -38,7 +42,7 @@ export function SearchBar( {city, setCity, suggestion, showSuggestion, setShowSu
                                 <li
                                     key={`${suggest.lat} - ${suggest.lon}`}
                                     onClick={() => {
-                                        setCoords({ lat: suggest.lat, lon: suggest.lon })
+                                        setCoords(suggest)
                                         setShowSuggestion(false)
                                         setCity(suggest.name)
                                     }}

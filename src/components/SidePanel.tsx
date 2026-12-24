@@ -27,7 +27,7 @@ export function SidePanel({ showPanel, setShowPanel, history, setHistory, pined,
                             pined.map((pin, index) => (
                                 <li key={pin.name + pin.country + index} className="px-4 py-3 text-slate-200 hover:bg-slate-700/50 cursor-pointer transition-colors first:rounded-t-xl last:rounded-b-xl border-b border-slate-700/50 last:border-b-0 flex justify-between"
                                     onClick={() => {
-                                        setCoords({ lat: pin.lat, lon: pin.lon })
+                                        setCoords(pin)
                                         setShowPanel(false);
                                     }}>
                                     {pin.name},
@@ -60,7 +60,7 @@ export function SidePanel({ showPanel, setShowPanel, history, setHistory, pined,
                         history.map((his, index) => (
                             <li key={his.name + his.country + index} className="px-4 py-3 text-slate-200 hover:bg-slate-700/50 cursor-pointer transition-colors first:rounded-t-xl last:rounded-b-xl border-b border-slate-700/50 last:border-b-0 flex justify-between"
                                 onClick={() => {
-                                    setCoords({ lat: his.lat, lon: his.lon })
+                                    setCoords(his)
                                     setShowPanel(false);
                                 }}>
                                 {his.name},

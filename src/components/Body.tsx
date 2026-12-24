@@ -16,18 +16,16 @@ import { MyLocation } from "./MyLocation";
 
 export function Body() {
     const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
-    const [city, setCity] = useState<string>(() => {
-        return localStorage.getItem("lastCity") ?? "London"
-    });
-    const weatherSearchCity = useDebounce(city, 500);
     const [unit, setUnit] = useState<"metric" | "imperial">("metric");
     const [showPanel, setShowPanel] = useState<boolean>(false);
     const { coords, getLocation, setCoords, geoError } = useGeoLocation();
+    // The text in the search box; weather only changes when a place is picked
+    const [city, setCity] = useState<string>(() => coords?.name ?? "");
     const suggestionSearchCity = useDebounce(city, 300);
     const [suggestion, setSuggestion] = useState<CitySuggestion[]>([]);
     const [showSuggestion, setShowSuggestion] = useState<boolean>(false);
     const { history, setHistory, pined, setPined, addToHistory } = useCityHistory()
-    const { data, forecast, loading, error } = useWeatherData(weatherSearchCity, coords, unit, API_KEY, addToHistory)
+    const { data, forecast, loading, error } = useWeatherData(coords, unit, API_KEY, addToHistory)
 
     
     function getBackgroundGradient(condition?: string): string {
@@ -63,8 +61,8 @@ export function Body() {
     }, [pined]);
 
     useEffect(() => {
-        localStorage.setItem("lastCity", city);
-    }, [city])
+        if (coords) localStorage.setItem("lastPlace", JSON.stringify(coords));
+    }, [coords])
 
 
     useEffect(() => {
@@ -75,14 +73,29 @@ export function Body() {
                 return;
             }
             try {
-                const response = await fetch(`https://api.openweathermap.org/geo/1.0/direct?q=${suggestionSearchCity}&limit=5&appid=${API_KEY}`);
-                setSuggestion(await response.json());
+                // Photon tolerates spelling mistakes, unlike OpenWeather's geocoding
+                const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(suggestionSearchCity)}&limit=5&layer=city`);
+                if (!response.ok) throw new Error("Suggestion search failed");
+                const json: {
+                    features: {
+                        properties: { name: string; state?: string; countrycode: string };
+                        geometry: { coordinates: [number, number] };
+                    }[];
+                } = await response.json();
+
+                setSuggestion(json.features.map(({ properties, geometry }) => ({
+                    name: properties.name,
+                    state: properties.state ?? "",
+                    country: properties.countrycode,
+                    lon: geometry.coordinates[0], // Photon gives longitude first
+                    lat: geometry.coordinates[1],
+                })));
             } catch (error) {
                 console.error(error);
             }
         }
         fetchSuggestion();
-    }, [suggestionSearchCity, API_KEY, city])
+    }, [suggestionSearchCity, city])
 
 
     return (
@@ -92,7 +105,7 @@ export function Body() {
             <div className="relative overflow-hidden w-full max-w-md bg-slate-800/40 backdrop-blur-xl border border-slate-600/50 p-8 rounded-3xl shadow-2xl flex flex-col items-center gap-2">
 
                 {/* Side Panel */}
-                <SidePanel showPanel={showPanel} setShowPanel={setShowPanel} history={history} setHistory={setHistory} pined={pined} setPined={setPined} setCoords={setCoords} weatherSearchCity={weatherSearchCity} />
+                <SidePanel showPanel={showPanel} setShowPanel={setShowPanel} history={history} setHistory={setHistory} pined={pined} setPined={setPined} setCoords={setCoords} weatherSearchCity={coords?.name ?? ""} />
                 
                 {/* My Location */}
                 <MyLocation unit={unit} setUnit={setUnit} setShowPanel={setShowPanel} getLocation={getLocation} />

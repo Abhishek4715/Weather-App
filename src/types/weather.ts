@@ -72,6 +72,10 @@ export interface CitySuggestion {
 export interface Coords {
     lat: number;
     lon: number;
+    // Set when the user picks a place, so the card shows the name they chose
+    name?: string;
+    state?: string;
+    country?: string;
 }
 
 export interface SearchBarProps {
@@ -80,7 +84,7 @@ export interface SearchBarProps {
     suggestion: CitySuggestion[];
     showSuggestion: boolean;
     setShowSuggestion: (show: boolean) => void;
-    setCoords: (coords: { lat: number; lon: number } | null) => void;
+    setCoords: (coords: Coords | null) => void;
 }
 
 export interface SidePanelProps {
@@ -90,7 +94,7 @@ export interface SidePanelProps {
     setHistory: Dispatch<SetStateAction<CitySuggestion[]>>;
     pined: CitySuggestion[];
     setPined: Dispatch<SetStateAction<CitySuggestion[]>>;
-    setCoords: Dispatch<SetStateAction<{ lat: number; lon: number } | null>>;
+    setCoords: Dispatch<SetStateAction<Coords | null>>;
     weatherSearchCity: string;
 }
 
