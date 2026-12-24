@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 
 export interface WeatherData {
+    dt?: number; // when the reading was taken
     name?: string;
     weather?: {
         main: string;
@@ -68,6 +69,12 @@ export interface CitySuggestion {
     state?: string;
     lat: number;
     lon: number;
+}
+
+export interface AirQuality {
+    aqi: number;
+    pm2_5: number;
+    pm10: number;
 }
 
 export interface Coords {

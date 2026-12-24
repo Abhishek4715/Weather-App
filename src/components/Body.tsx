@@ -11,6 +11,9 @@ import { SearchBar } from "./SearchBar";
 import { SidePanel } from "./SidePanel";
 import { WeatherCard } from "./WeatherCard";
 import { MyLocation } from "./MyLocation";
+import { useAirQuality } from "../hooks/useAirQuality";
+import { Highlights } from "./Highlights";
+import { DailyForecast } from "./DailyForecast";
 
 
 
@@ -28,6 +31,7 @@ export function Body() {
     const [showSuggestion, setShowSuggestion] = useState<boolean>(false);
     const { history, setHistory, pined, setPined, addToHistory } = useCityHistory()
     const { data, forecast, loading, error } = useWeatherData(coords, unit, API_KEY, addToHistory)
+    const air = useAirQuality(coords, API_KEY);
 
     
     function getBackgroundGradient(condition?: string): string {
@@ -143,8 +147,14 @@ export function Body() {
                 {/* WeatherCard */}
                 <WeatherCard data={data} loading={loading} error={error} unit={unit} />
 
+                {/* Rain, sun times and air quality */}
+                {!loading && !error && forecast && (
+                    <Highlights rainChance={forecast.list[0]?.pop} sunrise={data.sys?.sunrise} sunset={data.sys?.sunset} timezone={forecast.city.timezone} air={air} />
+                )}
+
                 {/* Forecast */}
-                {forecast && <ForecastChart list={forecast.list} timezone={forecast.city.timezone} />}
+                {forecast && <DailyForecast list={forecast.list} timezone={forecast.city.timezone} unit={unit} now={data.dt !== undefined && data.main ? { dt: data.dt, temp: data.main.temp } : undefined} />}
+                {forecast && <ForecastChart list={forecast.list} timezone={forecast.city.timezone} unit={unit} />}
             </div>
 
         </div>
