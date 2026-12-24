@@ -10,6 +10,9 @@ export function useWeatherData(coords: Coords | null, unit: Unit, API_KEY: strin
 
 
     useEffect(() => {
+        // Aborted when the place or unit changes, so a late reply can't replace newer weather
+        const controller = new AbortController();
+        const { signal } = controller;
         const fetchDataFun = async (coords: Coords) => {
             setLoading(true);
             setError(null);
@@ -19,8 +22,8 @@ export function useWeatherData(coords: Coords | null, unit: Unit, API_KEY: strin
                 const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?${query}`;
                 const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?${query}`;
                 const [weatherRes, forecastRes] = await Promise.all([
-                    fetch(weatherUrl, { cache: "no-store" }),
-                    fetch(forecastUrl, { cache: "no-store" })
+                    fetch(weatherUrl, { cache: "no-store", signal }),
+                    fetch(forecastUrl, { cache: "no-store", signal })
                 ])
 
                 if (!weatherRes.ok || !forecastRes.ok) {
@@ -29,6 +32,7 @@ export function useWeatherData(coords: Coords | null, unit: Unit, API_KEY: strin
 
                 const weatherJson = await weatherRes.json();
                 const forecastJson = await forecastRes.json();
+                if (signal.aborted) return;
                 // OpenWeather names the nearest station, so prefer the picked name
                 const name: string = coords.name ?? weatherJson.name;
                 const country: string = coords.country ?? weatherJson.sys?.country ?? "";
@@ -45,16 +49,19 @@ export function useWeatherData(coords: Coords | null, unit: Unit, API_KEY: strin
 
                 addToHistory(newHistoryItem);
             } catch (error) {
+                if (signal.aborted) return;
                 setData({});
                 setForecast(null);
                 setError(error instanceof Error ? error.message : "City not found");
             }
             finally {
-                setLoading(false);
+                // A cancelled request leaves the spinner to the one that replaced it
+                if (!signal.aborted) setLoading(false);
             }
         }
 
         if (coords) fetchDataFun(coords)
+        return () => controller.abort();
     }, [coords, unit, API_KEY, addToHistory]);
     return { data, forecast, loading, error };
 }

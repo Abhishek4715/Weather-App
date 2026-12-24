@@ -72,15 +72,17 @@ export function Body() {
 
 
     useEffect(() => {
+        // Aborted when the search text changes, so a late reply can't replace newer results
+        const controller = new AbortController();
         const fetchSuggestion = async () => {
-            if (city.length < 2) {
+            if (suggestionSearchCity.length < 2) {
                 setSuggestion([])
                 setShowSuggestion(false);
                 return;
             }
             try {
                 // Photon tolerates spelling mistakes, unlike OpenWeather's geocoding
-                const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(suggestionSearchCity)}&limit=5&layer=city`);
+                const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(suggestionSearchCity)}&limit=5&layer=city`, { signal: controller.signal });
                 if (!response.ok) throw new Error("Suggestion search failed");
                 const json: {
                     features: {
@@ -97,11 +99,13 @@ export function Body() {
                     lat: geometry.coordinates[1],
                 })));
             } catch (error) {
+                if (controller.signal.aborted) return;
                 console.error(error);
             }
         }
         fetchSuggestion();
-    }, [suggestionSearchCity, city])
+        return () => controller.abort();
+    }, [suggestionSearchCity])
 
 
     return (
