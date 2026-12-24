@@ -46,7 +46,7 @@ export function Body() {
             case "Thunderstorm":
                 return "from-slate-900 via-purple-900 to-slate-800"
             case "Snow":
-                return "from-slate-300 via-blue-100 to-white"
+                return "from-slate-700 via-blue-900 to-slate-600"
             case "Mist":
             case "Fog":
             case "Haze":
@@ -153,8 +153,8 @@ export function Body() {
                 )}
 
                 {/* Forecast */}
-                {forecast && <DailyForecast list={forecast.list} timezone={forecast.city.timezone} unit={unit} now={data.dt !== undefined && data.main ? { dt: data.dt, temp: data.main.temp } : undefined} />}
-                {forecast && <ForecastChart list={forecast.list} timezone={forecast.city.timezone} unit={unit} />}
+                {!loading && forecast && <DailyForecast list={forecast.list} timezone={forecast.city.timezone} unit={unit} now={data.dt !== undefined && data.main ? { dt: data.dt, temp: data.main.temp } : undefined} />}
+                {!loading && forecast && <ForecastChart list={forecast.list} timezone={forecast.city.timezone} unit={unit} />}
             </div>
 
         </div>

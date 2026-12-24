@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback, useRef, SetStateAction } from "react";
 import { Coords } from "../types/weather";
 
 const DEFAULT_PLACE: Coords = { lat: 51.5074, lon: -0.1278, name: "London", country: "GB" };
@@ -13,8 +13,15 @@ function loadLastPlace(): Coords {
 }
 
 export function useGeoLocation() {
-    const [coords, setCoords] = useState<Coords | null>(loadLastPlace);
+    const [coords, setCoordsState] = useState<Coords | null>(loadLastPlace);
     const [geoError, setGeoError] = useState<string | null>(null);
+
+    // Counts place choices, so a location that arrives late can't override a newer pick
+    const requestRef = useRef(0);
+    const setCoords = useCallback((value: SetStateAction<Coords | null>) => {
+        requestRef.current += 1;
+        setCoordsState(value);
+    }, []);
 
     const getLocation = () => {
         if (!navigator.geolocation) {
@@ -22,14 +29,19 @@ export function useGeoLocation() {
             return;
         }
 
+        const request = ++requestRef.current;
         navigator.geolocation.getCurrentPosition((position) => {
+            if (request !== requestRef.current) return;
             setGeoError(null);
             setCoords({
                 lat: position.coords.latitude,
                 lon: position.coords.longitude,
             })
         },
-            () => setGeoError("Permission denied or location unavailable")
+            () => {
+                if (request !== requestRef.current) return;
+                setGeoError("Permission denied or location unavailable");
+            }
         )
     }
 
