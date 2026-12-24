@@ -25,7 +25,7 @@ export function WeatherCard({ data, loading, error, unit }: WeatherCardProps) {
 
                     {/* Wind Speed */}
                     <h2 className="text-slate-400 text-m font-medium mb-1 uppercase tracking-wider">
-                        Wind: {data.wind?.speed} m/s
+                        Wind: {data.wind?.speed ?? "--"} {unit === "metric" ? "m/s" : "mph"}
                     </h2>
 
                     {/* Massive Temperature */}
@@ -38,14 +38,14 @@ export function WeatherCard({ data, loading, error, unit }: WeatherCardProps) {
                         <div className="flex flex-col items-center">
                             <span className="text-slate-400 text-sm font-medium mb-1 uppercase tracking-wider">Feels Like</span>
                             <span className="text-xl font-semibold">
-                                {data.main?.feels_like ? Math.round(data.main.feels_like) : "--"}{unit === "metric" ? "°" : "°F"}
+                                {data.main?.feels_like !== undefined ? Math.round(data.main.feels_like) : "--"}{unit === "metric" ? "°" : "°F"}
                             </span>
                         </div>
 
                         <div className="flex flex-col items-center">
                             <span className="text-slate-400 text-sm font-medium mb-1 uppercase tracking-wider">Min/Max</span>
                             <span className="text-xl font-semibold">
-                                {data.main?.temp_min ? Math.round(data.main.temp_min) : "--"}{unit === "metric" ? "°" : "°F"}/{data.main?.temp_max ? Math.round(data.main.temp_max) : "--"}{unit === "metric" ? "°" : "°F"}
+                                {data.main?.temp_min !== undefined ? Math.round(data.main.temp_min) : "--"}{unit === "metric" ? "°" : "°F"}/{data.main?.temp_max !== undefined ? Math.round(data.main.temp_max) : "--"}{unit === "metric" ? "°" : "°F"}
                             </span>
                         </div>
 
