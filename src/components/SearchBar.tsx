@@ -28,7 +28,7 @@ export function SearchBar({ city, setCity, onSelect }: SearchBarProps) {
     const message = {
         idle: "",
         searching: "Searching…",
-        done: `No city found for "${city.trim()}"`,
+        done: `No city found for "${city.trim()}". Check the spelling.`,
         failed: "City search isn't working right now. Press Enter to try again.",
     }[status];
 

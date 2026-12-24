@@ -34,7 +34,7 @@ A weather app built with React, TypeScript, and Tailwind CSS. Search any city, u
 - **Vitest** + **ESLint** — tests and linting
 - **OpenWeatherMap API** — weather data, forecast, and air quality
 - **NVIDIA API** — the model behind the weather assistant
-- **Photon** — city search that tolerates spelling mistakes
+- **Photon** — city search that tolerates spelling mistakes, with **Open-Meteo** as a backup
 
 ## Getting Started
 
@@ -151,7 +151,7 @@ Forecasts reach 5 days ahead, questions can be up to 500 characters, and each vi
 - 5-day / 3-hour forecast: `/data/2.5/forecast`
 - Air quality: `/data/2.5/air_pollution`
 
-City search suggestions come from [Photon](https://photon.komoot.io), which needs no key.
+City search suggestions come from [Photon](https://photon.komoot.io). If it's unavailable, the app uses [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) instead, which finds cities but doesn't correct spelling. Neither needs a key.
 
 OpenWeatherMap's free tier limits: 60 calls/minute, 1,000,000 calls/month — more than enough for personal use.
 
