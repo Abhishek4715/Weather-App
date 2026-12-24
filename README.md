@@ -11,6 +11,7 @@ A weather app built with React, TypeScript, and Tailwind CSS. Search any city, u
 - 🕘 **Search history** — recently searched cities, saved automatically
 - 📌 **Pinned cities** — save favorites for quick access
 - 🌗 **Dynamic background** — gradient shifts based on current weather condition
+- 💬 **AI weather assistant** — ask questions or compare cities, answered from live data
 - 🌡️ **Unit toggle** — switch between °C and °F
 - 💾 **Persisted state** — last city, history, and pins are saved to local storage
 - ⚡ Loading and error states throughout
@@ -23,6 +24,7 @@ A weather app built with React, TypeScript, and Tailwind CSS. Search any city, u
 - **Recharts** — forecast chart
 - **lucide-react** — icons
 - **OpenWeatherMap API** — weather data, forecast, and air quality
+- **NVIDIA API** — the model behind the weather assistant
 - **Photon** — city search that tolerates spelling mistakes
 
 ## Getting Started
@@ -50,9 +52,12 @@ A weather app built with React, TypeScript, and Tailwind CSS. Search any city, u
    Create a `.env.local` file in the project root:
    ```
    WEATHER_API_KEY=your_openweathermap_api_key
+   NVIDIA_API_KEY=your_nvidia_api_key
    ```
 
-   Don't add a `VITE_` prefix: Vite would then allow the key into the browser code.
+   The NVIDIA key is only for the assistant; create one at [build.nvidia.com](https://build.nvidia.com). To try another NVIDIA model that supports tool calling, set `NVIDIA_MODEL`.
+
+   Don't add a `VITE_` prefix: Vite would then allow the keys into the browser code.
 
 4. Run the dev server
    ```bash
@@ -73,7 +78,7 @@ npm run preview
 The browser never sees the API key. It calls `/api/weather`, and the server function in `api/weather.ts` adds the key.
 
 1. Import the repo in Vercel
-2. Add `WEATHER_API_KEY` under **Settings → Environment Variables**
+2. Add `WEATHER_API_KEY` and `NVIDIA_API_KEY` under **Settings → Environment Variables**
 3. Deploy
 
 A static-only host such as GitHub Pages won't work, because it can't run the function.
@@ -83,6 +88,8 @@ A static-only host such as GitHub Pages won't work, because it can't run the fun
 ```
 api/
   weather.ts          # Server function that keeps the API key private
+  chat.ts             # Weather assistant: calls the model and its weather tool
+server/               # Code shared by the server functions
 src/
   components/
     Body.tsx          # Main app component

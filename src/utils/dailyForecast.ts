@@ -1,4 +1,4 @@
-import { ForecastEntry } from "../types/weather";
+import type { ForecastEntry } from "../types/weather.js";
 
 export interface DaySummary {
     date: string; // YYYY-MM-DD in the city

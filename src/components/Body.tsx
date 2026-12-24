@@ -14,6 +14,7 @@ import { MyLocation } from "./MyLocation";
 import { useAirQuality } from "../hooks/useAirQuality";
 import { Highlights } from "./Highlights";
 import { DailyForecast } from "./DailyForecast";
+import { ChatBot } from "./ChatBot";
 
 
 
@@ -156,6 +157,8 @@ export function Body() {
                 {!loading && forecast && <ForecastChart list={forecast.list} timezone={forecast.city.timezone} unit={unit} />}
             </div>
 
+            {/* Chatbot */}
+            <ChatBot unit={unit} place={[data.name, coords?.country].filter(Boolean).join(", ")} />
         </div>
     )
 }
