@@ -45,6 +45,8 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
+    // Makes the "@/" shortcut from tsconfig.app.json work in the dev server too
+    resolve: { tsconfigPaths: true },
     plugins: [
       react(),
       babel({ presets: [reactCompilerPreset()] }),
