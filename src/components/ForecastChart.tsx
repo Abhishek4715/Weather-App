@@ -77,7 +77,7 @@ export function ForecastChart({ list, timezone, unit }: ForecastChartProps) {
     const point = byTime.get(payload.value);
     return (
       <g transform={`translate(${x},${y})`}>
-        <text dy={10} textAnchor="middle" fill="#94a3b8" fontSize={12}>{point?.time}</text>
+        <text dy={10} textAnchor="middle" fill="#e2e8f0" fontSize={12}>{point?.time}</text>
         {point?.startsDay && (
           <text dy={28} textAnchor="middle" fill="#fff" fontSize={12} fontWeight={600}>{point.day}</text>
         )}
@@ -87,7 +87,7 @@ export function ForecastChart({ list, timezone, unit }: ForecastChartProps) {
 
   return (
     <div className="w-full bg-slate-900/30 rounded-2xl border border-slate-600/30 shadow-sm p-4 mt-4">
-      <h3 className="text-slate-400 text-sm font-medium mb-3 uppercase tracking-wider">
+      <h3 className="text-slate-200 text-sm font-medium mb-3 uppercase tracking-wider">
         Temperature Every 3 Hours
       </h3>
 

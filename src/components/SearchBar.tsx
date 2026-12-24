@@ -1,90 +1,112 @@
 import { useState } from "react";
 import { CitySuggestion, SearchBarProps } from "@/types/weather";
+import { useCitySearch } from "@/hooks/useCitySearch";
 
-export function SearchBar( {city, setCity, suggestion, showSuggestion, setShowSuggestion, setCoords}: SearchBarProps ) {
+export function SearchBar({ city, setCity, onSelect }: SearchBarProps) {
+    const [open, setOpen] = useState(false);
     // Holding the item, not its index, clears the highlight when a new list arrives
     const [highlighted, setHighlighted] = useState<CitySuggestion | null>(null);
-    const activeIndex = highlighted ? suggestion.indexOf(highlighted) : -1;
-    const isOpen = showSuggestion && suggestion.length > 0;
 
-    const pick = (place: CitySuggestion) => {
-        setCoords(place);
-        setCity(place.name);
+    const close = () => {
+        setOpen(false);
         setHighlighted(null);
-        setShowSuggestion(false);
     };
 
+    const { status, places, search, submit, reset, forgetSubmit } = useCitySearch((place) => pick(place));
+
+    function pick(place: CitySuggestion) {
+        reset();
+        close();
+        onSelect(place);
+    }
+
+    const activeIndex = highlighted ? places.indexOf(highlighted) : -1;
+    const showList = open && places.length > 0;
+    const message = {
+        idle: "",
+        searching: "Searching…",
+        done: `No city found for "${city.trim()}"`,
+        failed: "City search isn't working right now. Press Enter to try again.",
+    }[status];
+
     const moveHighlight = (step: 1 | -1) => {
-        const count = suggestion.length;
+        const count = places.length;
         const start = activeIndex === -1 && step === -1 ? count : activeIndex;
-        setHighlighted(suggestion[(start + step + count) % count] ?? null);
+        setHighlighted(places[(start + step + count) % count] ?? null);
     };
 
     return (
-        <>
-            {/* Search Bar */}
-            < div className="w-full mb-8 relative" >
-                <input
-                    type="search"
-                    role="combobox"
-                    aria-label="Search Places"
-                    aria-autocomplete="list"
-                    aria-expanded={isOpen}
-                    aria-controls="city-suggestions"
-                    aria-activedescendant={isOpen && activeIndex >= 0 ? `city-suggestion-${activeIndex}` : undefined}
-                    autoComplete="off"
-                    placeholder="Search Places"
-                    value={city}
-                    onChange={
-                        (event) => {
-                            setCity(event.target.value);
-                            setShowSuggestion(true);
-                        }
+        <div className="w-full mb-8 relative">
+            <input
+                type="search"
+                role="combobox"
+                aria-label="Search Places"
+                aria-autocomplete="list"
+                aria-expanded={showList}
+                aria-controls="city-suggestions"
+                aria-activedescendant={showList && activeIndex >= 0 ? `city-suggestion-${activeIndex}` : undefined}
+                autoComplete="off"
+                placeholder="Search Places"
+                value={city}
+                onChange={(event) => {
+                    setCity(event.target.value);
+                    setHighlighted(null);
+                    setOpen(true);
+                    search(event.target.value);
+                }}
+                onKeyDown={(event) => {
+                    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                        if (places.length === 0) return;
+                        event.preventDefault(); // keep the text cursor where it is
+                        setOpen(true);
+                        moveHighlight(event.key === "ArrowDown" ? 1 : -1);
+                    } else if (event.key === "Enter" && open) {
+                        const choice = places[activeIndex];
+                        if (choice) pick(choice);
+                        else submit(city);
+                    } else if (event.key === "Escape" && open) {
+                        event.preventDefault(); // close the list without clearing the text
+                        forgetSubmit();
+                        close();
                     }
-                    onKeyDown={(event) => {
-                        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                            if (suggestion.length === 0) return;
-                            event.preventDefault(); // keep the text cursor where it is
-                            setShowSuggestion(true);
-                            moveHighlight(event.key === "ArrowDown" ? 1 : -1);
-                        } else if (event.key === "Enter" && showSuggestion) {
-                            const choice = suggestion[activeIndex] ?? suggestion[0];
-                            if (choice) pick(choice);
-                            else setShowSuggestion(false);
-                        } else if (event.key === "Escape" && isOpen) {
-                            event.preventDefault(); // close the list without clearing the text
-                            setHighlighted(null);
-                            setShowSuggestion(false);
-                        }
-                    }}
-                    onBlur={() => {
-                        setTimeout(() => setShowSuggestion(false), 150);
-                    }}
-                    className="w-full px-6 py-3 bg-slate-900/50 border border-slate-500/50 rounded-full outline-none focus:ring-2 focus:ring-blue-400 focus:bg-slate-800 transition-all text-white placeholder-slate-400 shadow-inner"
-                />
-            </div >
+                }}
+                onBlur={() => {
+                    forgetSubmit();
+                    close();
+                }}
+                className="w-full px-6 py-3 bg-slate-900/50 border border-slate-500/50 rounded-full outline-none focus:ring-2 focus:ring-blue-400 focus:bg-slate-800 transition-all text-white placeholder-slate-300 shadow-inner"
+            />
 
             {/* Search Suggestion */}
-            {
-                isOpen && (
-                    <div className="w-full relative">
-                        <ul id="city-suggestions" role="listbox" className="absolute top-1 w-full bg-slate-800/90 backdrop-blur-xl border border-slate-600/50 rounded-xl shadow-xl overflow-hidden z-10">
-                            {suggestion.map((suggest, index) => (
-                                <li
-                                    key={`${suggest.lat} - ${suggest.lon}`}
-                                    id={`city-suggestion-${index}`}
-                                    role="option"
-                                    aria-selected={index === activeIndex}
-                                    onClick={() => pick(suggest)}
-                                    className="aria-selected:bg-slate-600/70 px-4 py-3 text-slate-200 hover:bg-slate-700/50 cursor-pointer transition-colors first:rounded-t-xl last:rounded-b-xl border-b border-slate-700/50 last:border-b-0"
-                                >
-                                    {suggest.name}
-                                    {suggest.state ? `, ${suggest.state}` : ""}, {suggest.country}
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                )
-            }
-        </>)
+            {showList && (
+                <ul
+                    id="city-suggestions"
+                    role="listbox"
+                    // Keeps the focus in the input, so a slow click doesn't close the list first
+                    onMouseDown={(event) => event.preventDefault()}
+                    className="absolute top-full mt-1 w-full bg-slate-800/95 backdrop-blur-xl border border-slate-600/50 rounded-xl shadow-xl overflow-hidden z-10"
+                >
+                    {places.map((place, index) => (
+                        <li
+                            key={`${place.lat} - ${place.lon}`}
+                            id={`city-suggestion-${index}`}
+                            role="option"
+                            aria-selected={index === activeIndex}
+                            onClick={() => pick(place)}
+                            className="aria-selected:bg-slate-600/70 px-4 py-3 text-slate-200 hover:bg-slate-700/50 cursor-pointer transition-colors border-b border-slate-700/50 last:border-b-0"
+                        >
+                            {place.name}
+                            {place.state ? `, ${place.state}` : ""}, {place.country}
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            {open && !showList && message && (
+                <p role="status" className="absolute top-full mt-1 w-full px-4 py-3 bg-slate-800/95 text-slate-200 border border-slate-600/50 rounded-xl shadow-xl z-10">
+                    {message}
+                </p>
+            )}
+        </div>
+    )
 }

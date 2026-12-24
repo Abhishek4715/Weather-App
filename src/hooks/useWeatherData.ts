@@ -4,7 +4,7 @@ import { WeatherData, ForecastData, CitySuggestion, Coords, Unit } from "../type
 export function useWeatherData(coords: Coords | null, unit: Unit, addToHistory: (item: CitySuggestion) => void) {
     const [data, setData] = useState<WeatherData>({});
     const [forecast, setForecast] = useState<ForecastData | null>(null);
-    const [loading, setLoading] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(coords !== null);
     const [error, setError] = useState<string | null>(null);
 
 
@@ -27,7 +27,7 @@ export function useWeatherData(coords: Coords | null, unit: Unit, addToHistory: 
                 ])
 
                 if (!weatherRes.ok || !forecastRes.ok) {
-                    throw new Error("Failed to fetch weather");
+                    throw new Error("Weather request failed");
                 }
 
                 const weatherJson = await weatherRes.json();
@@ -52,7 +52,8 @@ export function useWeatherData(coords: Coords | null, unit: Unit, addToHistory: 
                 if (signal.aborted) return;
                 setData({});
                 setForecast(null);
-                setError(error instanceof Error ? error.message : "City not found");
+                console.error(error);
+                setError("Couldn't load the weather");
             }
             finally {
                 // A cancelled request leaves the spinner to the one that replaced it

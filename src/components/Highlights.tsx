@@ -34,16 +34,16 @@ export function Highlights({ rainChance, sunrise, sunset, timezone, air }: Highl
             <div className="grid grid-cols-3 gap-2 text-center">
                 {items.map(({ label, value }) => (
                     <div key={label} className="flex flex-col">
-                        <span className="text-slate-400 text-sm font-medium uppercase tracking-wider">{label}</span>
+                        <span className="text-slate-200 text-sm font-medium uppercase tracking-wider">{label}</span>
                         <span className="text-lg font-semibold">{value}</span>
                     </div>
                 ))}
             </div>
             <div className="border-t border-slate-600/30 pt-3 text-center">
-                <span className="text-slate-400 text-sm font-medium uppercase tracking-wider">Air Quality </span>
+                <span className="text-slate-200 text-sm font-medium uppercase tracking-wider">Air Quality </span>
                 <span className={`text-lg font-semibold ${level?.color ?? ""}`}>{level?.label ?? "--"}</span>
                 {air && (
-                    <p className="text-slate-400 text-xs">
+                    <p className="text-slate-200 text-xs">
                         PM2.5 {Math.round(air.pm2_5)} · PM10 {Math.round(air.pm10)} µg/m³
                     </p>
                 )}

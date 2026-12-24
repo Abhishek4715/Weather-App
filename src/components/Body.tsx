@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { CloudOff } from "lucide-react";
-import { useDebounce } from "../hooks/useDebounce";
 import { useGeoLocation } from "../hooks/useGeoLocation";
 import { ForecastChart } from "./ForecastChart";
 import { WeatherSkeleton } from "./WeatherSkeleton";
@@ -23,12 +22,9 @@ export function Body() {
         localStorage.getItem("unit") === "imperial" ? "imperial" : "metric"
     );
     const [showPanel, setShowPanel] = useState<boolean>(false);
-    const { coords, getLocation, setCoords, geoError } = useGeoLocation();
+    const { coords, getLocation, locating, setCoords, geoError } = useGeoLocation();
     // The text in the search box; weather only changes when a place is picked
     const [city, setCity] = useState<string>(() => coords?.name ?? "");
-    const suggestionSearchCity = useDebounce(city, 300);
-    const [suggestion, setSuggestion] = useState<CitySuggestion[]>([]);
-    const [showSuggestion, setShowSuggestion] = useState<boolean>(false);
     const { history, setHistory, pined, setPined, addToHistory } = useCityHistory()
     const { data, forecast, loading, error } = useWeatherData(coords, unit, addToHistory)
     const air = useAirQuality(coords);
@@ -37,7 +33,7 @@ export function Body() {
     function getBackgroundGradient(condition?: string): string {
         switch (condition) {
             case "Clear":
-                return "from-blue-500 via-sky-400 to-orange-300"
+                return "from-blue-700 via-sky-700 to-orange-700"
             case "Clouds":
                 return "from-slate-700 via-slate-600 to-slate-500"
             case "Rain":
@@ -50,7 +46,7 @@ export function Body() {
             case "Mist":
             case "Fog":
             case "Haze":
-                return "from-slate-600 via-slate-500 to-slate-400"
+                return "from-slate-600 via-slate-500 to-slate-500"
             default:
                 return "from-slate-900 via-slate-800 to-slate-900" // your current default
         }
@@ -75,42 +71,13 @@ export function Body() {
     }, [coords])
 
 
-    useEffect(() => {
-        // Aborted when the search text changes, so a late reply can't replace newer results
-        const controller = new AbortController();
-        const fetchSuggestion = async () => {
-            if (suggestionSearchCity.length < 2) {
-                setSuggestion([])
-                setShowSuggestion(false);
-                return;
-            }
-            try {
-                // Photon tolerates spelling mistakes, unlike OpenWeather's geocoding
-                const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(suggestionSearchCity)}&limit=5&layer=city`, { signal: controller.signal });
-                if (!response.ok) throw new Error("Suggestion search failed");
-                const json: {
-                    features: {
-                        properties: { name: string; state?: string; countrycode: string };
-                        geometry: { coordinates: [number, number] };
-                    }[];
-                } = await response.json();
+    const selectPlace = (place: CitySuggestion) => {
+        setCoords(place);
+        setCity(place.name);
+    };
 
-                setSuggestion(json.features.map(({ properties, geometry }) => ({
-                    name: properties.name,
-                    state: properties.state ?? "",
-                    country: properties.countrycode,
-                    lon: geometry.coordinates[0], // Photon gives longitude first
-                    lat: geometry.coordinates[1],
-                })));
-            } catch (error) {
-                if (controller.signal.aborted) return;
-                console.error(error);
-            }
-        }
-        fetchSuggestion();
-        return () => controller.abort();
-    }, [suggestionSearchCity])
-
+    // A copy of the same place makes the weather and air quality load again
+    const retry = () => setCoords((current) => current && { ...current });
 
     return (
         <div className={`min-h-screen bg-linear-to-b ${getBackgroundGradient(data.weather?.[0]?.main)} flex justify-center items-center p-4 font-sans text-white transition-all duration-700`}>
@@ -119,28 +86,31 @@ export function Body() {
             <div className="relative overflow-hidden w-full max-w-md bg-slate-800/40 backdrop-blur-xl border border-slate-600/50 p-8 rounded-3xl shadow-2xl flex flex-col items-center gap-2">
 
                 {/* Side Panel */}
-                <SidePanel showPanel={showPanel} setShowPanel={setShowPanel} history={history} setHistory={setHistory} pined={pined} setPined={setPined} setCoords={setCoords} weatherSearchCity={coords?.name ?? ""} />
+                <SidePanel showPanel={showPanel} setShowPanel={setShowPanel} history={history} setHistory={setHistory} pined={pined} setPined={setPined} onSelect={selectPlace} />
                 
                 {/* My Location */}
-                <MyLocation unit={unit} setUnit={setUnit} setShowPanel={setShowPanel} getLocation={getLocation} />
+                <MyLocation unit={unit} setUnit={setUnit} setShowPanel={setShowPanel} getLocation={() => { setCity(""); getLocation(); }} locating={locating} />
                 
                 {/* Location error */}
                 {geoError && (
-                    <p className="text-red-400 text-sm mb-2 text-center">{geoError}</p>
+                    <p role="alert" className="text-red-200 text-sm mb-2 text-center">{geoError}</p>
                 )}
 
                 {/* Search Bar */}
-                <SearchBar city={city} setCity={setCity} suggestion={suggestion} showSuggestion={showSuggestion} setShowSuggestion={setShowSuggestion} setCoords={setCoords} />
+                <SearchBar city={city} setCity={setCity} onSelect={selectPlace} />
 
                 {/* Loading state */}
                 {loading && (<WeatherSkeleton />)}
 
                 {/* Error state */}
                 {error && (
-                    <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-                        <CloudOff size={48} className="text-slate-500" />
-                        <p className="text-slate-300 text-lg font-medium">{error}</p>
-                        <p className="text-slate-500 text-sm">Try searching for a different city</p>
+                    <div role="alert" className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+                        <CloudOff size={48} className="text-slate-300" />
+                        <p className="text-lg font-medium">{error}</p>
+                        <p className="text-slate-200 text-sm">Check your connection and try again.</p>
+                        <button onClick={retry} className="mt-2 px-5 py-2 rounded-full bg-blue-700 hover:bg-blue-600 cursor-pointer transition-colors">
+                            Retry
+                        </button>
                     </div>
                 )}
 

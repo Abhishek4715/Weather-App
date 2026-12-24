@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { CitySuggestion } from "@/types/weather";
+import { isSamePlace } from "@/utils/places";
 
 export function useCityHistory() {
     const [history, setHistory] = useState<Array<CitySuggestion>>(() => {
@@ -39,16 +40,12 @@ export function useCityHistory() {
     }, [pined]);
 
     const addToHistory = useCallback((item: CitySuggestion) => {
-        const isPined = pinedRef.current.some(
-            (p) => p.name === item.name && p.country === item.country
-        )
+        const isPined = pinedRef.current.some((p) => isSamePlace(p, item))
         if (isPined) return;
 
         setHistory((prev) => {
             const safePrev = Array.isArray(prev) ? prev : []
-            const alreadyExists = safePrev.some(
-                (h) => h.name === item.name && h.country === item.country
-            )
+            const alreadyExists = safePrev.some((h) => isSamePlace(h, item))
             return alreadyExists ? safePrev : [item, ...safePrev]
         })
     },[]);

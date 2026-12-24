@@ -15,11 +15,14 @@ function loadLastPlace(): Coords {
 export function useGeoLocation() {
     const [coords, setCoordsState] = useState<Coords | null>(loadLastPlace);
     const [geoError, setGeoError] = useState<string | null>(null);
+    const [locating, setLocating] = useState(false);
 
     // Counts place choices, so a location that arrives late can't override a newer pick
     const requestRef = useRef(0);
     const setCoords = useCallback((value: SetStateAction<Coords | null>) => {
         requestRef.current += 1;
+        setGeoError(null);
+        setLocating(false);
         setCoordsState(value);
     }, []);
 
@@ -30,20 +33,25 @@ export function useGeoLocation() {
         }
 
         const request = ++requestRef.current;
+        setGeoError(null);
+        setLocating(true);
         navigator.geolocation.getCurrentPosition((position) => {
             if (request !== requestRef.current) return;
-            setGeoError(null);
             setCoords({
                 lat: position.coords.latitude,
                 lon: position.coords.longitude,
             })
         },
-            () => {
+            (error) => {
                 if (request !== requestRef.current) return;
-                setGeoError("Permission denied or location unavailable");
-            }
+                setLocating(false);
+                setGeoError(error.code === error.PERMISSION_DENIED
+                    ? "Location is blocked. Allow it in your browser, or search for a city."
+                    : "Couldn't find your location. Try again, or search for a city.");
+            },
+            { timeout: 10000 }
         )
     }
 
-    return { coords, geoError, getLocation, setCoords }
+    return { coords, geoError, locating, getLocation, setCoords }
 }

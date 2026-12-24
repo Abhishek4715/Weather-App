@@ -89,10 +89,7 @@ export interface Coords {
 export interface SearchBarProps {
     city: string;
     setCity: (city: string) => void;
-    suggestion: CitySuggestion[];
-    showSuggestion: boolean;
-    setShowSuggestion: (show: boolean) => void;
-    setCoords: (coords: Coords | null) => void;
+    onSelect: (place: CitySuggestion) => void;
 }
 
 export interface SidePanelProps {
@@ -102,8 +99,7 @@ export interface SidePanelProps {
     setHistory: Dispatch<SetStateAction<CitySuggestion[]>>;
     pined: CitySuggestion[];
     setPined: Dispatch<SetStateAction<CitySuggestion[]>>;
-    setCoords: Dispatch<SetStateAction<Coords | null>>;
-    weatherSearchCity: string;
+    onSelect: (place: CitySuggestion) => void;
 }
 
 export interface WeatherCardProps {
@@ -118,6 +114,7 @@ export interface MyLocationProps {
     setUnit: Dispatch<SetStateAction<"metric" | "imperial">>;
     setShowPanel: Dispatch<SetStateAction<boolean>>;
     getLocation: () => void;
+    locating: boolean;
 }
 
 export type Unit = "metric" | "imperial";

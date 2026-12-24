@@ -1,20 +1,22 @@
 # Weather App
 
-A weather app built with React, TypeScript, and Tailwind CSS. Search any city, use your current location, view a 24-hour forecast chart, and keep track of recently searched or pinned cities — all persisted locally so it remembers where you left off.
+A weather app built with React, TypeScript, and Tailwind CSS. Search any city, use your current location, view a 5-day forecast, and keep track of recently searched or pinned cities — all persisted locally so it remembers where you left off.
 
 ## Features
 
-- 🔍 **City search** with debounced input and live autocomplete suggestions
+- 🔍 **City search** with live suggestions, spelling-mistake tolerance and arrow-key support
 - 📍 **Geolocation support** — one click to get weather for your current location
 - 🌡️ **Current conditions** — temperature, feels-like, min/max, humidity, pressure, wind speed
-- 📈 **24-hour forecast chart** with horizontal scroll
+- 📅 **5-day forecast** — daily highs, lows and rain chance
+- 📈 **Temperature chart** — every 3 hours, scroll or drag sideways
+- 🌅 **Rain chance, sunrise, sunset and air quality**
 - 🕘 **Search history** — recently searched cities, saved automatically
 - 📌 **Pinned cities** — save favorites for quick access
 - 🌗 **Dynamic background** — gradient shifts based on current weather condition
 - 💬 **AI weather assistant** — ask questions or compare cities, answered from live data
 - 🌡️ **Unit toggle** — switch between °C and °F
 - 💾 **Persisted state** — last city, history, and pins are saved to local storage
-- ⚡ Loading and error states throughout
+- ⚡ Loading and error states, with a Retry button
 
 ## Tech Stack
 
@@ -31,7 +33,7 @@ A weather app built with React, TypeScript, and Tailwind CSS. Search any city, u
 
 ### Prerequisites
 
-- Node.js (v18+)
+- Node.js (v22.12+)
 - An [OpenWeatherMap API key](https://home.openweathermap.org/users/sign_up) (free tier)
 
 ### Setup
@@ -49,7 +51,7 @@ A weather app built with React, TypeScript, and Tailwind CSS. Search any city, u
 
 3. Add your API key
 
-   Create a `.env.local` file in the project root:
+   Create a `.env` file in the project root:
    ```
    WEATHER_API_KEY=your_openweathermap_api_key
    NVIDIA_API_KEY=your_nvidia_api_key
@@ -65,6 +67,13 @@ A weather app built with React, TypeScript, and Tailwind CSS. Search any city, u
    ```
 
    Open [http://localhost:5173](http://localhost:5173) in your browser.
+
+### Run the checks
+
+```bash
+npm test
+npm run lint
+```
 
 ### Build for production
 
@@ -93,10 +102,16 @@ server/               # Code shared by the server functions
 src/
   components/
     Body.tsx          # Main app component
-    ForeCastChart.tsx # 24-hour forecast line chart
-  hooks/
-    useDebounce.ts     # Debounces search input
-    useGeoLocation.ts  # Browser geolocation wrapper
+    SearchBar.tsx     # City search with suggestions
+    SidePanel.tsx     # Search history and pinned cities
+    WeatherCard.tsx   # Current weather
+    Highlights.tsx    # Rain, sunrise, sunset and air quality
+    DailyForecast.tsx # Day-by-day cards
+    ForecastChart.tsx # 3-hourly temperature chart
+    ChatBot.tsx       # Weather assistant window
+  hooks/              # Weather, air quality, city search, location and history
+  types/              # Shared TypeScript types
+  utils/              # City time, daily summary and place helpers (with tests)
   App.tsx
   main.tsx
 ```
@@ -115,7 +130,9 @@ Free tier limits: 60 calls/minute, 1,000,000 calls/month — more than enough fo
 
 ## Roadmap / Ideas
 
-- [ ] Mobile responsiveness polish
+- [ ] Refresh the weather automatically
+- [ ] Shareable city links
+- [ ] Rain chance on the chart
 
 ## License
 
