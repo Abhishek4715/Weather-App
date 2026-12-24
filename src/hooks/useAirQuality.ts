@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { AirQuality, Coords } from "../types/weather";
 
 // Kept separate from the weather fetch, so a failure here doesn't hide the weather
-export function useAirQuality(coords: Coords | null, API_KEY: string): AirQuality | null {
+export function useAirQuality(coords: Coords | null): AirQuality | null {
     const [result, setResult] = useState<{ coords: Coords; air: AirQuality } | null>(null);
 
     useEffect(() => {
@@ -12,7 +12,7 @@ export function useAirQuality(coords: Coords | null, API_KEY: string): AirQualit
         const fetchAir = async () => {
             try {
                 const response = await fetch(
-                    `https://api.openweathermap.org/data/2.5/air_pollution?lat=${coords.lat}&lon=${coords.lon}&appid=${API_KEY}`,
+                    `/api/weather?type=air_pollution&lat=${coords.lat}&lon=${coords.lon}`,
                     { signal: controller.signal }
                 );
                 if (!response.ok) throw new Error("Failed to fetch air quality");
@@ -31,7 +31,7 @@ export function useAirQuality(coords: Coords | null, API_KEY: string): AirQualit
         }
         fetchAir();
         return () => controller.abort();
-    }, [coords, API_KEY]);
+    }, [coords]);
 
     // Never show the previous city's reading for the current one
     return result && result.coords === coords ? result.air : null;

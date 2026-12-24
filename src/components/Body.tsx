@@ -18,7 +18,6 @@ import { DailyForecast } from "./DailyForecast";
 
 
 export function Body() {
-    const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
     const [unit, setUnit] = useState<"metric" | "imperial">(() =>
         localStorage.getItem("unit") === "imperial" ? "imperial" : "metric"
     );
@@ -30,8 +29,8 @@ export function Body() {
     const [suggestion, setSuggestion] = useState<CitySuggestion[]>([]);
     const [showSuggestion, setShowSuggestion] = useState<boolean>(false);
     const { history, setHistory, pined, setPined, addToHistory } = useCityHistory()
-    const { data, forecast, loading, error } = useWeatherData(coords, unit, API_KEY, addToHistory)
-    const air = useAirQuality(coords, API_KEY);
+    const { data, forecast, loading, error } = useWeatherData(coords, unit, addToHistory)
+    const air = useAirQuality(coords);
 
     
     function getBackgroundGradient(condition?: string): string {

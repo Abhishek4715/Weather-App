@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { WeatherData, ForecastData, CitySuggestion, Coords, Unit } from "../types/weather";
 
-export function useWeatherData(coords: Coords | null, unit: Unit, API_KEY: string, addToHistory: (item: CitySuggestion) => void) {
+export function useWeatherData(coords: Coords | null, unit: Unit, addToHistory: (item: CitySuggestion) => void) {
     const [data, setData] = useState<WeatherData>({});
     const [forecast, setForecast] = useState<ForecastData | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
@@ -18,9 +18,9 @@ export function useWeatherData(coords: Coords | null, unit: Unit, API_KEY: strin
             setError(null);
 
             try {
-                const query = `lat=${coords.lat}&lon=${coords.lon}&appid=${API_KEY}&units=${unit}`;
-                const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?${query}`;
-                const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?${query}`;
+                const query = `lat=${coords.lat}&lon=${coords.lon}&units=${unit}`;
+                const weatherUrl = `/api/weather?type=weather&${query}`;
+                const forecastUrl = `/api/weather?type=forecast&${query}`;
                 const [weatherRes, forecastRes] = await Promise.all([
                     fetch(weatherUrl, { cache: "no-store", signal }),
                     fetch(forecastUrl, { cache: "no-store", signal })
@@ -62,6 +62,6 @@ export function useWeatherData(coords: Coords | null, unit: Unit, API_KEY: strin
 
         if (coords) fetchDataFun(coords)
         return () => controller.abort();
-    }, [coords, unit, API_KEY, addToHistory]);
+    }, [coords, unit, addToHistory]);
     return { data, forecast, loading, error };
 }

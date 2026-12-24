@@ -22,7 +22,8 @@ A weather app built with React, TypeScript, and Tailwind CSS. Search any city, u
 - **Tailwind CSS v4** — styling
 - **Recharts** — forecast chart
 - **lucide-react** — icons
-- **OpenWeatherMap API** — weather data, forecast, and geocoding
+- **OpenWeatherMap API** — weather data, forecast, and air quality
+- **Photon** — city search that tolerates spelling mistakes
 
 ## Getting Started
 
@@ -48,8 +49,10 @@ A weather app built with React, TypeScript, and Tailwind CSS. Search any city, u
 
    Create a `.env.local` file in the project root:
    ```
-   VITE_WEATHER_API_KEY=your_openweathermap_api_key
+   WEATHER_API_KEY=your_openweathermap_api_key
    ```
+
+   Don't add a `VITE_` prefix: Vite would then allow the key into the browser code.
 
 4. Run the dev server
    ```bash
@@ -65,9 +68,21 @@ npm run build
 npm run preview
 ```
 
+### Deploy to Vercel
+
+The browser never sees the API key. It calls `/api/weather`, and the server function in `api/weather.ts` adds the key.
+
+1. Import the repo in Vercel
+2. Add `WEATHER_API_KEY` under **Settings → Environment Variables**
+3. Deploy
+
+A static-only host such as GitHub Pages won't work, because it can't run the function.
+
 ## Project Structure
 
 ```
+api/
+  weather.ts          # Server function that keeps the API key private
 src/
   components/
     Body.tsx          # Main app component
@@ -81,19 +96,18 @@ src/
 
 ## API Reference
 
-This project uses the following OpenWeatherMap endpoints:
+`api/weather.ts` calls these OpenWeatherMap endpoints:
 
 - Current weather: `/data/2.5/weather`
 - 5-day / 3-hour forecast: `/data/2.5/forecast`
-- Geocoding (city search suggestions): `/geo/1.0/direct`
+- Air quality: `/data/2.5/air_pollution`
+
+City search suggestions come from [Photon](https://photon.komoot.io), which needs no key.
 
 Free tier limits: 60 calls/minute, 1,000,000 calls/month — more than enough for personal use.
 
 ## Roadmap / Ideas
 
-- [ ] Daily (not just hourly) forecast view
-- [ ] Sunrise/sunset display
-- [ ] Air quality index
 - [ ] Mobile responsiveness polish
 
 ## License
